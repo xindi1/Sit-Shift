@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f3">
+<title>Sit / Shift</title>
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#101a16;--muted:#69736d;--line:#d9e1dc;--accent:#438b5e;--accent-soft:#eaf4ed;--warn:#b26b22;--warn-soft:#fff3e6;--shadow:0 12px 30px rgba(28,52,37,.08);--radius:24px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}.app{max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom))}header{padding:24px 4px 16px}.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--accent)}h1{font-size:2.2rem;line-height:1.05;margin:8px 0 6px}.subtitle{color:var(--muted);line-height:1.45;margin:0}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.section-title h2{font-size:1.15rem;margin:0}.badge{padding:7px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:800}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin:14px 0}.input-action{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}.inline-action{border:1px solid var(--line);border-radius:15px;background:var(--accent-soft);color:var(--accent);padding:0 14px;font-weight:800;min-width:64px}label{display:block;font-weight:750;margin-bottom:8px}input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:17px;background:#fff;color:var(--ink);padding:15px 16px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(67,139,94,.12)}textarea{min-height:100px;resize:vertical}.help{font-size:.85rem;color:var(--muted);margin-top:7px;line-height:1.35}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);border-radius:999px;padding:9px 12px;background:#fff;color:var(--ink);font-weight:700}.chip.active{background:var(--accent-soft);border-color:#a8cfb4;color:#286b42}.timer{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.timer-display{font-size:2rem;font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:.02em}.primary{border:0;border-radius:17px;background:var(--accent);color:#fff;padding:16px 18px;font-weight:850;width:100%}.secondary{border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--ink);padding:12px 14px;font-weight:750}.warnbox{background:var(--warn-soft);border:1px solid #efd4b4;border-radius:18px;padding:14px;color:#704114;margin-top:14px;display:none}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f8faf8;border:1px solid var(--line);border-radius:18px;padding:14px}.metric strong{display:block;font-size:1.35rem}.metric span{font-size:.78rem;color:var(--muted)}.entry{border-top:1px solid var(--line);padding:16px 0}.entry:first-child{border-top:0;padding-top:0}.entry-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.entry-title{font-weight:850}.meta{font-size:.86rem;color:var(--muted);margin-top:3px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tag{font-size:.75rem;padding:5px 8px;border-radius:999px;background:#f0f3f1;color:#45514a}.tag.crossed{background:var(--warn-soft);color:#7c4815}.recovery{border-left:4px solid var(--accent);padding-left:10px;margin-top:9px}.actions{display:flex;gap:8px;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:28px 8px}.level{display:flex;align-items:center;gap:12px}.level-ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:900;font-size:1.15rem}.progress{height:9px;border-radius:999px;background:#e6ebe7;overflow:hidden;flex:1}.progress>div{height:100%;background:var(--accent);width:0}footer{font-size:.8rem;color:var(--muted);text-align:center;padding:18px}@media(max-width:520px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.summary .metric:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="eyebrow">Sedentary + Technology Log</div><h1>Sit / Shift</h1><p class="subtitle">Notice sustained sitting, capture the technology and work involved, then record what your body does next.</p></header>
+<section class="card"><div class="section-title"><h2>Current stretch</h2><span class="badge" id="statusBadge">Ready</span></div><div class="timer"><div><div class="timer-display" id="timerDisplay">00:00</div><div class="help">A stretch crosses the threshold at 20 minutes.</div></div><button class="secondary" id="timerBtn">Start timer</button></div><div class="warnbox" id="thresholdNotice"><strong>20-minute threshold crossed.</strong><br>Finish what you need to finish, then record the shift that follows.</div></section>
+<form id="logForm" class="card"><div class="section-title"><h2>Log sedentary stretch</h2><span class="badge">Manual or timed</span></div>
+<div class="field"><label for="date">Date</label><div class="input-action"><input id="date" type="date" required><button class="inline-action" id="todayBtn" type="button">Today</button></div></div>
+<div class="grid"><div class="field"><label for="start">Start time</label><div class="input-action"><input id="start" type="time" step="60" required><button class="inline-action" id="startNowBtn" type="button">Now</button></div></div><div class="field"><label for="end">Stop time</label><div class="input-action"><input id="end" type="time" step="60" required><button class="inline-action" id="stopNowBtn" type="button">Now</button></div></div></div>
+<div class="field"><label>Posture / setting</label><div class="chips" id="postureChips"><button type="button" class="chip active" data-value="Sitting">Sitting</button><button type="button" class="chip" data-value="Driving">Driving</button><button type="button" class="chip" data-value="Reclining">Reclining</button><button type="button" class="chip" data-value="Other">Other</button></div></div>
+<div class="field"><label>Technology in use</label><div class="chips" id="techChips"><button type="button" class="chip" data-value="Phone">Phone</button><button type="button" class="chip" data-value="Laptop">Laptop</button><button type="button" class="chip" data-value="Desktop">Desktop</button><button type="button" class="chip" data-value="Multiple monitors">Multiple monitors</button><button type="button" class="chip" data-value="Television">Television</button><button type="button" class="chip" data-value="None">No tech</button></div></div>
+<div class="field"><label for="activity">What were you doing?</label><input id="activity" placeholder="e.g., Media mentions audit" required></div>
+<div class="field"><label for="output">Output or context <span style="font-weight:500;color:var(--muted)">(optional)</span></label><textarea id="output" placeholder="e.g., Audited 550 mentions"></textarea></div>
+<div class="field"><label for="nextAction">What did you do next?</label><input id="nextAction" placeholder="e.g., Walked outside, watered plants, stood and stretched"><div class="help">The next action is the recovery signal. It can be brief and does not need to be exercise.</div></div>
+<button class="primary" type="submit" id="saveBtn">Save stretch</button></form>
+<section class="card"><div class="section-title"><h2>Today</h2><span class="badge" id="todayLabel"></span></div><div class="summary"><div class="metric"><strong id="totalMinutes">0</strong><span>sedentary minutes</span></div><div class="metric"><strong id="crossings">0</strong><span>20+ minute stretches</span></div><div class="metric"><strong id="recoveries">0</strong><span>recorded shifts</span></div></div></section>
+<section class="card"><div class="section-title"><h2>Interruption game</h2><span class="badge">Reward the shift</span></div><div class="level"><div class="level-ring" id="levelRing">0</div><div style="flex:1"><div style="font-weight:850" id="gameText">No shifts yet</div><div class="help" id="gameHelp">Earn 1 point whenever a 20+ minute stretch is followed by a recorded physical shift.</div><div class="progress" style="margin-top:10px"><div id="progressBar"></div></div></div></div></section>
+<section class="card"><div class="section-title"><h2>Logged stretches</h2><button class="secondary" id="exportBtn" type="button">Export CSV</button></div><div id="entries"></div></section>
+<footer>Local-first. No account, cloud sync, calorie estimate, or productivity score.</footer></div>
+<script>
+const KEY='sitShiftEntriesV1';
+const TIMER_KEY='sitShiftTimerStartV1';
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){entries=[]}
+let posture='Sitting',tech=[],editingId=null,timerStart=null,timerInterval=null;
+const $=id=>document.getElementById(id);
+
+function localDateValue(d=new Date()){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function localTimeValue(d=new Date()){
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function setLocalNow(id){$(id).value=localTimeValue();}
+function setToday(){ $('date').value=localDateValue(); updateDateLabel(); render(); }
+function updateDateLabel(){
+  const value=$('date').value||localDateValue();
+  const [y,m,d]=value.split('-').map(Number);
+  $('todayLabel').textContent=new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+}
+$('date').value=localDateValue();
+updateDateLabel();
+
+function minutesBetween(start,end){
+  if(!start||!end)return 0;
+  const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+  let mins=(eh*60+em)-(sh*60+sm);
+  return mins<0?mins+1440:mins;
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function fmtTime(t){if(!t)return'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function uid(){return(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+
+document.querySelectorAll('#postureChips .chip').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('#postureChips .chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');posture=btn.dataset.value});
+document.querySelectorAll('#techChips .chip').forEach(btn=>btn.onclick=()=>{if(btn.dataset.value==='None'){tech=['None'];document.querySelectorAll('#techChips .chip').forEach(b=>b.classList.toggle('active',b===btn))}else{tech=tech.filter(x=>x!=='None');btn.classList.toggle('active');tech=[...document.querySelectorAll('#techChips .chip.active')].map(b=>b.dataset.value).filter(x=>x!=='None')}});
+
+$('todayBtn').onclick=setToday;
+$('startNowBtn').onclick=()=>setLocalNow('start');
+$('stopNowBtn').onclick=()=>setLocalNow('end');
+
+function startTimer(){
+  const now=new Date();
+  timerStart=now;
+  localStorage.setItem(TIMER_KEY,now.toISOString());
+  $('date').value=localDateValue(now);
+  $('start').value=localTimeValue(now);
+  $('end').value='';
+  updateDateLabel();render();
+  $('timerBtn').textContent='Stop timer';$('statusBadge').textContent='Timing';
+  clearInterval(timerInterval);timerInterval=setInterval(updateTimer,1000);updateTimer();
+}
+function stopTimer(){
+  const now=new Date();
+  $('end').value=localTimeValue(now);
+  localStorage.removeItem(TIMER_KEY);
+  clearInterval(timerInterval);timerInterval=null;timerStart=null;
+  $('timerBtn').textContent='Start timer';$('statusBadge').textContent='Ready';
+}
+$('timerBtn').onclick=()=>timerStart?stopTimer():startTimer();
+function updateTimer(){
+  if(!timerStart)return;
+  const sec=Math.max(0,Math.floor((Date.now()-timerStart.getTime())/1000)),min=Math.floor(sec/60),rem=sec%60;
+  $('timerDisplay').textContent=String(min).padStart(2,'0')+':'+String(rem).padStart(2,'0');
+  const crossed=sec>=1200;$('thresholdNotice').style.display=crossed?'block':'none';$('statusBadge').textContent=crossed?'20+ min':'Timing';
+}
+function restoreTimer(){
+  const saved=localStorage.getItem(TIMER_KEY);if(!saved)return;
+  const d=new Date(saved);if(Number.isNaN(d.getTime())){localStorage.removeItem(TIMER_KEY);return}
+  timerStart=d;$('date').value=localDateValue(d);$('start').value=localTimeValue(d);updateDateLabel();
+  $('timerBtn').textContent='Stop timer';$('statusBadge').textContent='Timing';timerInterval=setInterval(updateTimer,1000);updateTimer();
+}
+
+$('logForm').onsubmit=e=>{e.preventDefault();const obj={id:editingId||uid(),date:$('date').value,start:$('start').value,end:$('end').value,posture,tech,activity:$('activity').value.trim(),output:$('output').value.trim(),nextAction:$('nextAction').value.trim()};obj.duration=minutesBetween(obj.start,obj.end);if(!obj.date||!obj.start||!obj.end){alert('Please select a date, start time, and stop time.');return}if(obj.duration<=0){alert('Stop time must be later than start time.');return}if(editingId){entries=entries.map(x=>x.id===editingId?obj:x)}else entries.push(obj);persist();resetForm();render()};
+function resetForm(){const keepDate=$('date').value;$('logForm').reset();$('date').value=keepDate;posture='Sitting';tech=[];editingId=null;document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));document.querySelector('#postureChips [data-value="Sitting"]').classList.add('active');$('saveBtn').textContent='Save stretch';if(!timerStart){$('timerDisplay').textContent='00:00';$('thresholdNotice').style.display='none'}updateDateLabel()}
+function editEntry(id){const x=entries.find(e=>e.id===id);if(!x)return;editingId=id;$('date').value=x.date;$('start').value=x.start;$('end').value=x.end;$('activity').value=x.activity;$('output').value=x.output;$('nextAction').value=x.nextAction;posture=x.posture;tech=x.tech||[];document.querySelectorAll('#postureChips .chip').forEach(b=>b.classList.toggle('active',b.dataset.value===posture));document.querySelectorAll('#techChips .chip').forEach(b=>b.classList.toggle('active',tech.includes(b.dataset.value)));$('saveBtn').textContent='Update stretch';updateDateLabel();render();window.scrollTo({top:$('logForm').offsetTop-20,behavior:'smooth'})}
+function deleteEntry(id){if(confirm('Delete this stretch?')){entries=entries.filter(e=>e.id!==id);persist();render()}}
+function render(){const selected=$('date').value||localDateValue();const list=entries.filter(e=>e.date===selected).sort((a,b)=>a.start.localeCompare(b.start));const total=list.reduce((s,e)=>s+e.duration,0),crossed=list.filter(e=>e.duration>=20).length,rec=list.filter(e=>e.duration>=20&&e.nextAction).length;$('totalMinutes').textContent=total;$('crossings').textContent=crossed;$('recoveries').textContent=rec;const points=rec,level=Math.floor(points/5)+1,into=points%5;$('levelRing').textContent=points;$('gameText').textContent=points?`${points} shift point${points===1?'':'s'} · Level ${level}`:'No shifts yet';$('progressBar').style.width=(into/5*100)+'%';$('gameHelp').textContent=points?`${5-into||5} more qualifying shift${(5-into||5)===1?'':'s'} to the next level.`:'Earn 1 point whenever a 20+ minute stretch is followed by a recorded physical shift.';$('entries').innerHTML=list.length?list.map(e=>`<article class="entry"><div class="entry-head"><div><div class="entry-title">${escapeHtml(e.activity)}</div><div class="meta">${fmtTime(e.start)}–${fmtTime(e.end)} · ${e.duration} min · ${escapeHtml(e.posture)}</div></div>${e.duration>=20?'<span class="tag crossed">20+ min</span>':''}</div><div class="tags">${(e.tech||[]).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>${e.output?`<div>${escapeHtml(e.output)}</div>`:''}${e.nextAction?`<div class="recovery"><strong>Next:</strong> ${escapeHtml(e.nextAction)}</div>`:'<div class="help">No next action recorded.</div>'}<div class="actions"><button class="secondary" onclick="editEntry('${e.id}')">Edit</button><button class="secondary" onclick="deleteEntry('${e.id}')">Delete</button></div></article>`).join(''):'<div class="empty">No sedentary stretches logged for this date.</div>'}
+function escapeHtml(s=''){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+$('date').addEventListener('change',()=>{updateDateLabel();render()});
+$('exportBtn').onclick=()=>{if(!entries.length){alert('No entries to export.');return}const rows=[['Date','Start','Stop','Minutes','Posture','Technology','Activity','Output/context','Next action'],...entries.map(e=>[e.date,e.start,e.end,e.duration,e.posture,(e.tech||[]).join('; '),e.activity,e.output,e.nextAction])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sit-shift-log.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+restoreTimer();render();
+</script>
+</body></html>
