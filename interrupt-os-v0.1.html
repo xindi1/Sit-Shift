@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#f4f1ea" />
+<title>Interrupt OS</title>
+<style>
+:root{
+  --bg:#f4f1ea;--card:#fffdf8;--ink:#171714;--muted:#716f68;--line:#d9d5cc;
+  --soft:#ebe7de;--accent:#22221e;--warn:#9c5d16;--good:#356548;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+main{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px}
+h1{margin:0;font-size:30px;letter-spacing:-.04em}
+.subtitle{margin:6px 0 0;color:var(--muted);font-size:14px}
+.datebox{text-align:right;font-variant-numeric:tabular-nums}
+.datebox strong{display:block;font-size:15px}
+.datebox span{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(35,31,24,.035)}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}
+.timer-wrap{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.timer{font-size:48px;font-weight:700;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.timer-note{font-size:13px;color:var(--muted);margin-top:3px}
+.pill{border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;background:var(--soft);white-space:nowrap}
+.pill.warn{background:#f3dfc6;color:#7a430d}
+.pill.good{background:#dcebdd;color:#275037}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;color:var(--ink)}
+.date-control{display:grid;grid-template-columns:42px 1fr 42px;gap:8px;align-items:center}
+.date-nav{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:20px;font-weight:700;color:var(--ink)}
+.date-display{height:44px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums;cursor:pointer}
+.time-control{height:46px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.today-btn{display:block;margin:8px auto 0;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+textarea{min-height:72px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;cursor:pointer;font-size:13px}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.actions{display:flex;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:13px;padding:12px 16px;cursor:pointer;font-weight:700}
+.btn.primary{background:var(--accent);color:#fff;flex:1}
+.btn.secondary{background:var(--soft);color:var(--ink)}
+.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{padding:14px;border-radius:14px;background:var(--soft)}
+.metric strong{display:block;font-size:23px;letter-spacing:-.03em}
+.metric span{font-size:11px;color:var(--muted)}
+.entry{border-top:1px solid var(--line);padding:14px 0}
+.entry:first-child{border-top:0;padding-top:0}
+.entry-head{display:flex;justify-content:space-between;gap:12px}
+.entry-time{font-weight:750}
+.entry-duration{font-size:12px;color:var(--muted)}
+.entry-body{font-size:14px;margin:6px 0;color:#33322e}
+.entry-foot{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:14px}
+small.helper{display:block;color:var(--muted);margin-top:6px;line-height:1.4}
+@media(max-width:560px){
+  main{padding-top:22px}.grid2{grid-template-columns:1fr}.timer{font-size:42px}
+  .score-row{grid-template-columns:1fr 1fr}.score-row .metric:last-child{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Interrupt OS</h1>
+    <p class="subtitle">Notice the stretch. Interrupt the pattern. Record what came next.</p>
+  </div>
+  <div class="datebox"><strong>Daily log</strong><span>24-hour time</span></div>
+</header>
+
+<section class="card">
+  <p class="section-title">Current stretch</p>
+  <div class="timer-wrap">
+    <div>
+      <div class="timer" id="timer">00:00</div>
+      <div class="timer-note" id="timerNote">No stretch running</div>
+    </div>
+    <span class="pill good" id="thresholdPill">Under 20 min</span>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="startBtn">Start stretch</button>
+    <button class="btn secondary" id="stopBtn" disabled>End + respond</button>
+  </div>
+</section>
+
+<section class="card">
+  <p class="section-title">Exposure</p>
+  <div>
+    <label for="entryDate">Date</label>
+    <div class="date-control">
+      <button class="date-nav" id="prevDate" type="button" aria-label="Previous day">‹</button>
+      <input class="date-display" id="entryDate" type="text" inputmode="numeric" autocomplete="off" aria-label="Entry date">
+      <button class="date-nav" id="nextDate" type="button" aria-label="Next day">›</button>
+    </div>
+    <button class="today-btn" id="todayBtn" type="button">Today</button>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <label for="startTime">Start time</label>
+      <input class="time-control" id="startTime" type="text" inputmode="numeric" autocomplete="off" value="09:30" placeholder="HH:MM">
+    </div>
+    <div>
+      <label for="endTime">Stop time</label>
+      <input class="time-control" id="endTime" type="text" inputmode="numeric" autocomplete="off" value="09:50" placeholder="HH:MM">
+    </div>
+  </div>
+
+  <label style="margin-top:14px">Sedentary context</label>
+  <div class="chips" id="contextChips">
+    <button class="chip active" data-value="Sitting at computer">Computer</button>
+    <button class="chip" data-value="Driving">Driving</button>
+    <button class="chip" data-value="Seated task">Other sitting</button>
+  </div>
+
+  <label style="margin-top:14px">Technology in use</label>
+  <div class="chips" id="techChips">
+    <button class="chip active" data-value="Phone">Phone</button>
+    <button class="chip active" data-value="3 monitors">3 monitors</button>
+    <button class="chip" data-value="Television">TV</button>
+    <button class="chip" data-value="Tablet">Tablet</button>
+  </div>
+
+  <div style="margin-top:14px">
+    <label for="task">What were you doing?</label>
+    <input id="task" value="Media mentions" placeholder="Task or activity">
+  </div>
+  <div style="margin-top:12px">
+    <label for="output">Observable output</label>
+    <input id="output" value="Audited 550 mentions" placeholder="What changed or was completed?">
+  </div>
+</section>
+
+<section class="card" id="responseCard">
+  <p class="section-title">What happened next?</p>
+  <div class="chips" id="responseChips">
+    <button class="chip" data-value="Stood up" data-points="1">Stand · +1</button>
+    <button class="chip" data-value="Mobility break" data-points="2">Mobilize · +2</button>
+    <button class="chip" data-value="Walked" data-points="3">Walk · +3</button>
+    <button class="chip" data-value="Physical task" data-points="3">Physical task · +3</button>
+    <button class="chip" data-value="Exercise" data-points="5">Exercise · +5</button>
+    <button class="chip" data-value="Continued sitting" data-points="0">Continued sitting · 0</button>
+  </div>
+  <small class="helper">Points reward the interruption, not the sedentary stretch. A 20+ minute stretch creates an interruption opportunity.</small>
+  <div style="margin-top:14px">
+    <label for="responseNote">Response note</label>
+    <textarea id="responseNote" placeholder="Example: walked downstairs, refilled water, returned at 10:02"></textarea>
+  </div>
+  <button class="btn primary" style="width:100%;margin-top:14px" id="saveBtn">Save stretch</button>
+</section>
+
+<section class="score-row">
+  <div class="metric"><strong id="points">0</strong><span>interruption points</span></div>
+  <div class="metric"><strong id="opportunities">0</strong><span>20+ min opportunities</span></div>
+  <div class="metric"><strong id="interruptions">0%</strong><span>opportunities interrupted</span></div>
+</section>
+
+<section class="card">
+  <p class="section-title" id="historyTitle">Selected date</p>
+  <div id="history"></div>
+</section>
+</main>
+
+<script>
+const KEY='interrupt-os-v01';
+const $=id=>document.getElementById(id);
+let running=false, startedAt=null, ticker=null;
+let selectedResponse=null, responsePoints=0;
+
+function localDateKey(d=new Date()){
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function fmtTime(d){
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function parseDateKey(value){
+  const clean=String(value||'').trim();
+  let m=clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m=clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m) return `${m[3]}-${String(m[1]).padStart(2,'0')}-${String(m[2]).padStart(2,'0')}`;
+  return null;
+}
+function displayDate(dateKey){
+  const [y,m,d]=dateKey.split('-').map(Number);
+  return `${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}/${y}`;
+}
+function selectedDateKey(){
+  return parseDateKey($('entryDate').value)||localDateKey();
+}
+function setDate(dateKey){
+  $('entryDate').value=displayDate(dateKey);
+}
+function shiftDate(days){
+  const [y,m,d]=selectedDateKey().split('-').map(Number);
+  const date=new Date(y,m-1,d);
+  date.setDate(date.getDate()+days);
+  setDate(localDateKey(date));
+  render();
+}
+function normalizeTime(value){
+  const clean=String(value||'').replace(/[^0-9:]/g,'').trim();
+  let h,m;
+  if(/^\d{1,2}:\d{1,2}$/.test(clean)){
+    [h,m]=clean.split(':').map(Number);
+  }else if(/^\d{3,4}$/.test(clean)){
+    const padded=clean.padStart(4,'0');
+    h=Number(padded.slice(0,2));m=Number(padded.slice(2));
+  }else return null;
+  if(h<0||h>23||m<0||m>59) return null;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+setDate(localDateKey());
+
+document.querySelectorAll('.chips').forEach(group=>{
+  group.addEventListener('click',e=>{
+    if(!e.target.classList.contains('chip')) return;
+    if(group.id==='responseChips'){
+      group.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      e.target.classList.add('active');
+      selectedResponse=e.target.dataset.value;
+      responsePoints=Number(e.target.dataset.points||0);
+    } else {
+      e.target.classList.toggle('active');
+    }
+  });
+});
+
+function getSelected(groupId){
+  return [...$(groupId).querySelectorAll('.chip.active')].map(x=>x.dataset.value);
+}
+function durationMinutes(start,end){
+  const [sh,sm]=start.split(':').map(Number), [eh,em]=end.split(':').map(Number);
+  let a=sh*60+sm,b=eh*60+em;if(b<a)b+=1440;return b-a;
+}
+function updateTimer(){
+  if(!running)return;
+  const sec=Math.floor((Date.now()-startedAt)/1000), min=Math.floor(sec/60), rem=sec%60;
+  $('timer').textContent=String(min).padStart(2,'0')+':'+String(rem).padStart(2,'0');
+  const over=min>=20;
+  $('thresholdPill').textContent=over?'Interruption due':'Under 20 min';
+  $('thresholdPill').className='pill '+(over?'warn':'good');
+  $('timerNote').textContent=over?'You have crossed the 20-minute threshold.':'Stretch in progress';
+}
+$('startBtn').onclick=()=>{
+  running=true;startedAt=Date.now();$('startTime').value=fmtTime(new Date());
+  $('startBtn').disabled=true;$('stopBtn').disabled=false;updateTimer();ticker=setInterval(updateTimer,1000);
+};
+$('stopBtn').onclick=()=>{
+  running=false;clearInterval(ticker);$('endTime').value=fmtTime(new Date());
+  $('startBtn').disabled=false;$('stopBtn').disabled=true;
+  $('timerNote').textContent='Stretch ended — record your response';
+};
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
+function saveAll(rows){localStorage.setItem(KEY,JSON.stringify(rows))}
+function seed(){
+  const rows=load(), today=localDateKey();
+  if(!rows.some(r=>r.seed&&r.date===today)){
+    rows.unshift({
+      id:crypto.randomUUID(),date:today,start:'09:30',end:'09:50',duration:20,
+      contexts:['Sitting at computer'],tech:['Phone','3 monitors'],
+      task:'Media mentions',output:'Audited 550 mentions',
+      response:'Not yet recorded',responseNote:'',points:0,seed:true
+    }); saveAll(rows);
+  }
+}
+function render(){
+  const selectedDate=selectedDateKey(), rows=load().filter(r=>r.date===selectedDate);
+  $('historyTitle').textContent=selectedDate===localDateKey()?'Today':displayDate(selectedDate);
+  const opportunities=rows.filter(r=>r.duration>=20);
+  const interrupted=opportunities.filter(r=>r.points>0);
+  $('points').textContent=rows.reduce((s,r)=>s+r.points,0);
+  $('opportunities').textContent=opportunities.length;
+  $('interruptions').textContent=opportunities.length?Math.round(interrupted.length/opportunities.length*100)+'%':'0%';
+  $('history').innerHTML=rows.length?rows.map(r=>`
+    <article class="entry">
+      <div class="entry-head"><span class="entry-time">${r.start}–${r.end}</span><span class="entry-duration">${r.duration} min ${r.duration>=20?'· threshold reached':''}</span></div>
+      <div class="entry-body">${[...r.contexts,...r.tech].join(' · ')}<br><strong>${escapeHtml(r.task||'')}</strong>${r.output?' — '+escapeHtml(r.output):''}</div>
+      <div class="entry-foot"><span>Next: ${escapeHtml(r.response||'Not recorded')}</span><span>+${r.points} pts</span></div>
+    </article>`).join(''):'<div class="empty">No stretches recorded today.</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+$('saveBtn').onclick=()=>{
+  const start=normalizeTime($('startTime').value),end=normalizeTime($('endTime').value);
+  const date=selectedDateKey();
+  if(!parseDateKey($('entryDate').value)){alert('Enter the date as MM/DD/YYYY.');return}
+  if(!start||!end){alert('Enter start and stop times as 24-hour HH:MM.');return}
+  $('startTime').value=start;$('endTime').value=end;
+  const row={
+    id:crypto.randomUUID(),date,start,end,duration:durationMinutes(start,end),
+    contexts:getSelected('contextChips'),tech:getSelected('techChips'),
+    task:$('task').value.trim(),output:$('output').value.trim(),
+    response:selectedResponse||'Not yet recorded',responseNote:$('responseNote').value.trim(),
+    points:responsePoints
+  };
+  const rows=load();rows.unshift(row);saveAll(rows);
+  selectedResponse=null;responsePoints=0;
+  $('responseChips').querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  $('responseNote').value='';
+  render();
+};
+$('entryDate').addEventListener('change',()=>{
+  const key=parseDateKey($('entryDate').value);
+  if(key){setDate(key);render();}
+});
+$('entryDate').addEventListener('blur',()=>{
+  const key=parseDateKey($('entryDate').value);
+  if(key){setDate(key);render();} else setDate(localDateKey());
+});
+['startTime','endTime'].forEach(id=>{
+  $(id).addEventListener('blur',()=>{
+    const value=normalizeTime($(id).value);
+    if(value) $(id).value=value;
+  });
+});
+$('prevDate').onclick=()=>shiftDate(-1);
+$('nextDate').onclick=()=>shiftDate(1);
+$('todayBtn').onclick=()=>{setDate(localDateKey());render();};
+seed();render();
+</script>
+</body>
+</html>
